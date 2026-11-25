@@ -11,9 +11,9 @@
 
    The graph. A candlestick whose High is above both neighbours is a peak, one whose Low is below both neighbours is a valley (each known one candlestick later). When candlestick m arrives,
    every confirmed valley v with a strict "up" range to m gives an edge v -> m (from the Low of v to the High of m), and every confirmed peak with a strict "down" range gives an edge
-   (from the High of the peak to the Low of m). "Strict" is the rule of the original project (StrictRanges -> True): the position of the lowest and the highest candlestick of the span
+   (from the High of the peak to the Low of m). "Strict" is the rule of the study ("strict ranges"): the position of the lowest and the highest candlestick of the span
    v .. m, and of the second lowest and second highest, decide (strictSegmentQ). The edges go forward in time; a segment is an Association with Direction, FromIndex, ToIndex, FromPrice, ToPrice.
-   This code was checked against the full pipeline of the original project: the same segments, and (Tests, notebook) the same patterns.
+   This code was checked against the slower graph pipeline of the larger project it was extracted from: the same segments, and the same patterns.
    =========================================================================== *)
 
 BeginPackage["StockAnalyzer`Studies`StockStructure`"];

@@ -80,7 +80,7 @@ A candlestick whose High is above both neighbours is a peak, one whose Low is be
 ## Checks
 
 * The 85 tests (`TestReport["Tests/StockStructure.wlt"]` and the others) run in a few seconds.
-* The code was extracted from a larger project whose graph pipeline needed minutes for a stock. `strictSegments` gives exactly the same segments as that pipeline, and the whole study gives exactly the same result on the same candlesticks: 233 completed patterns and 1,416 baseline vertices in 21 tickers, and the full run of all 519 tickers (5,203 completed patterns and 34,727 baseline vertices, every ticker identical to the results of the original project; 11 minutes for the patterns and 4.5 for the baseline on one kernel).
+* The code was extracted from a larger project whose graph pipeline needed minutes for a stock. `strictSegments` gives exactly the same segments as that pipeline, and the whole study gives exactly the same result on the same candlesticks: 233 completed patterns and 1,416 baseline vertices in 21 tickers, and the full run of all 519 tickers (5,203 completed patterns and 34,727 baseline vertices, every ticker identical to the results of that larger project; 11 minutes for the patterns and 4.5 for the baseline on one kernel).
 * A new download from `FinancialData` gives the same weekly candlesticks as the ones used in the post, except where the provider has revised a past price (1 week in 102 for one of the 2 tickers compared), so the numbers of a new run are close to, not identical with, those of the post.
 
 ## Caveats

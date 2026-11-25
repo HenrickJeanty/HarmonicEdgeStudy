@@ -40,8 +40,8 @@ VerificationTest[
 VerificationTest[
   With[{fs = featureSet[Table[<|"High" -> highs[[i]], "Low" -> lows[[i]]|>, {i, 6}]]},
     {Sort[Keys[fs]], Length[fs["Segments"]], VertexList[fs["Graph"]], EdgeCount[fs["Graph"]], DirectedGraphQ[fs["Graph"]],
-     Sort[PropertyValue[{fs["Graph"], DirectedEdge[2, 4]}, EdgeWeight]]}],
-  {{"Candlesticks", "Graph", "Segments"}, 4, {2, 3, 4, 5, 6}, 4, True, Sort[PropertyValue[{Graph[{2 \[DirectedEdge] 4}, EdgeWeight -> {2 - 5 I}], 2 \[DirectedEdge] 4}, EdgeWeight]]}, TestID -> "the feature set"]
+     PropertyValue[{fs["Graph"], DirectedEdge[2, 4]}, EdgeWeight]}],
+  {{"Candlesticks", "Graph", "Segments"}, 4, {2, 3, 4, 5, 6}, 4, True, 2 - 5 I}, TestID -> "the feature set"]
 
 (* weekly candlesticks from daily ones: weeks start on Monday (2024-12-02 was a Monday); Open of the first day, highest High, lowest Low, Close of the last *)
 daily = {
