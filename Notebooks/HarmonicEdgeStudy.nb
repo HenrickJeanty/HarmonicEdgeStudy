@@ -1,0 +1,824 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     35550,        815]
+NotebookOptionsPosition[     32046,        769]
+NotebookOutlinePosition[     32368,        783]
+CellTagsIndexPosition[     32325,        780]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["\<\
+Is the edge after a completed harmonic pattern different from the edge after \
+any other peak or valley?\
+\>", "Title",ExpressionUUID->"468dd04a-d9bd-f840-a7af-674e478397c1"],
+
+Cell[TextData[{
+ "This notebook runs the whole study: it downloads the weekly candlesticks of \
+the stocks with your own ",
+ Cell[BoxData[
+  TemplateBox[{
+   "FinancialData", "paclet:ref/FinancialData", 
+    "https://reference.wolfram.com/language/ref/FinancialData.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "29e6852d-9ae0-5e46-a9a5-66b1c5c839a4"],
+ " access, finds the completed harmonic patterns (Gartley, Bat, Butterfly, \
+Crab, DeepCrab, Cypher, ABCD, Shark), measures the longest edge that leaves \
+their last point D, does the same at every other peak and valley, and \
+compares them. Evaluate the sections in order; every call spells out all its \
+options so that you can change them."
+}], "Text",ExpressionUUID->"d440448c-e4f2-4c4b-b961-085dead15968"],
+
+Cell[TextData[{
+ "The price data are not part of the package: ",
+ Cell[BoxData[
+  TemplateBox[{
+   "FinancialData", "paclet:ref/FinancialData", 
+    "https://reference.wolfram.com/language/ref/FinancialData.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "d88a6ef4-030e-284e-a8b8-bae29559beb8"],
+ "'s terms apply, so everybody downloads their own. Not investment advice. "
+}], "Text",ExpressionUUID->"3bcd7491-2fd3-a244-916f-4ed197957fc3"],
+
+Cell["1. Load the package", "Section",ExpressionUUID->"067c1a2c-8fe9-ac48-8baa-32fcfd1d22fc"],
+
+Cell[TextData[{
+ "One call loads everything. The folder of the notebook is ",
+ Cell[BoxData[
+  TemplateBox[{
+   "Notebooks", "paclet:ref/Notebooks", 
+    "https://reference.wolfram.com/language/ref/Notebooks.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "5a0a1565-b1e0-6446-9dec-1a581bf11716"],
+ ", so the package folder is its parent. "
+}], "Text",ExpressionUUID->"7aba73c2-694d-bd45-ab7f-0582285c13b4"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "the", " ", "package", " ", "folder", " ", "is", " ", "the", " ", "folder",
+     " ", "above", " ", "this", " ", "notebook"}], " ", "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"packageDirectory", "=", 
+     RowBox[{"ParentDirectory", "[", 
+      RowBox[{"NotebookDirectory", "[", "]"}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{"load", " ", "the", " ", "candlestick", " ", "merging"}], ",", 
+     " ", 
+     RowBox[{"the", " ", "pattern", " ", "finder"}], ",", " ", 
+     RowBox[{
+     "the", " ", "stock", " ", "structure", " ", "and", " ", "the", " ", 
+      "three", " ", "studies"}]}], " ", "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Get", "[", 
+     RowBox[{"FileNameJoin", "[", 
+      RowBox[{"{", 
+       RowBox[{
+       "packageDirectory", ",", "\"\<Kernel\>\"", ",", "\"\<init.m\>\""}], 
+       "}"}], "]"}], "]"}], ";"}]}]}]], "Input",ExpressionUUID->"11e2952e-\
+65bf-5c4b-8780-08ef6f34103f"],
+
+Cell["2. Download the candlesticks", "Section",ExpressionUUID->"b846dc13-38de-ba43-b66c-73aa0801a1c1"],
+
+Cell[TextData[{
+ Cell[BoxData[Cell["downloadCandlesticks",
+   Background->None,ExpressionUUID->"3843a923-2c64-4743-8be1-e4594871d3de"]], 
+  "InlineCode",ExpressionUUID->"421f6a74-3f7d-d64b-838d-621909401ad4"],
+ " reads the daily prices of each ticker with ",
+ Cell[BoxData[
+  TemplateBox[{
+   "FinancialData", "paclet:ref/FinancialData", 
+    "https://reference.wolfram.com/language/ref/FinancialData.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "baf78970-ec55-c947-aa1c-0f056913ba11"],
+ ", merges them into weekly candlesticks (a week starts on Monday) and saves \
+them in ",
+ Cell[BoxData[Cell["Data/Candlesticks",
+   Background->None,ExpressionUUID->"444820a1-7a72-814c-b133-8660516995e4"]], 
+  "InlineCode",ExpressionUUID->"acf0b20f-cf6b-6847-b65b-b2744ea93c63"],
+ ". It takes about 6 seconds per ticker, about 50 minutes for all 519, so try \
+10 tickers first. A ticker that has a file is kept (set ",
+ Cell[BoxData[Cell["\"Overwrite\" -> True",
+   Background->None,ExpressionUUID->"14ac35f3-ef64-7244-96fc-00df68664c0d"]], 
+  "InlineCode",ExpressionUUID->"364966b0-c169-174c-ad60-2067f1aad24f"],
+ " to download again). "
+}], "Text",ExpressionUUID->"0cbe0b28-7920-1947-a366-cb267697f021"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"the", " ", "519", " ", "tickers", " ", "of", " ", "the", " ", 
+      RowBox[{"study", ":", " ", 
+       RowBox[{
+       "the", " ", "constituents", " ", "of", " ", "the", " ", "S"}]}]}], 
+     "&"}], "P", " ", "500", " ", "in", " ", "November", " ", "2026"}], " ", 
+   "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"allTickers", "=", 
+     RowBox[{"Import", "[", 
+      RowBox[{
+       RowBox[{"FileNameJoin", "[", 
+        RowBox[{"{", 
+         RowBox[{"packageDirectory", ",", "\"\<Tickers.txt\>\""}], "}"}], 
+        "]"}], ",", "\"\<List\>\""}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+     RowBox[{"download", " ", "the", " ", "first", " ", "10", " ", 
+      RowBox[{"(", 
+       RowBox[{
+       "remove", " ", "the", " ", "Take", " ", "for", " ", "all", " ", "of", " ",
+         "them"}], ")"}]}], ";", " ", 
+     RowBox[{"needs", " ", "an", " ", "internet", " ", "connection"}]}], " ", 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"downloadResult", "=", 
+    RowBox[{"downloadCandlesticks", "[", "\[IndentingNewLine]", "  ", 
+     RowBox[{
+      RowBox[{"\"\<Tickers\>\"", "->", 
+       RowBox[{"Take", "[", 
+        RowBox[{"allTickers", ",", "10"}], "]"}]}], ",", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{"\"\<Period\>\"", "->", "\"\<weekly\>\""}], ",", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{"\"\<StartDate\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"2024", ",", "11", ",", "1"}], "}"}]}], ",", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{"\"\<EndDate\>\"", "->", 
+       RowBox[{"{", 
+        RowBox[{"2026", ",", "11", ",", "13"}], "}"}]}], ",", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{"\"\<Folder\>\"", "->", "Automatic"}], ",", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{"\"\<Retries\>\"", "->", "2"}], ",", "\[IndentingNewLine]", 
+      "  ", 
+      RowBox[{"\"\<Overwrite\>\"", "->", "False"}]}], "\[IndentingNewLine]", 
+     "]"}]}]}]}]], "Input",ExpressionUUID->"c5e0ff4f-5ded-c74d-a3d3-\
+9b74c18e13e8"],
+
+Cell["3. One stock: the graph and its patterns", "Section",ExpressionUUID->"15406003-8b43-a74d-9989-30b0b8a5c0f4"],
+
+Cell[TextData[{
+ "The segments of the graph are the edges between the peaks and valleys (",
+ Cell[BoxData[Cell["buildLevelFeatureSet",
+   Background->None,ExpressionUUID->"b1ae4b1a-78e8-a04b-b721-15cb6844e0a0"]], 
+  "InlineCode",ExpressionUUID->"c5716e87-a604-6249-8781-a08378eaeade"],
+ "). A harmonic pattern is a path of segments whose ratios are inside the \
+published ranges; it counts as ",
+ StyleBox["completed",
+  FontWeight->Bold],
+ " when a segment leaves D in the direction opposite to C to D. The call \
+below finds them all in one stock. "
+}], "Text",ExpressionUUID->"9aaffdf5-02f8-cf4e-a003-b2771944d79f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "the", " ", "weekly", " ", "candlesticks", " ", "of", " ", "one", " ", 
+     "ticker"}], ",", " ", 
+    RowBox[{"inside", " ", "the", " ", "study", " ", "window"}]}], " ", 
+   "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ticker", "=", 
+     RowBox[{"First", "[", 
+      RowBox[{"availableTickers", "[", 
+       RowBox[{
+        RowBox[{"\"\<Period\>\"", "->", "\"\<weekly\>\""}], ",", 
+        RowBox[{"\"\<Folder\>\"", "->", "Automatic"}]}], "]"}], "]"}]}], 
+    ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"windowStart", "=", 
+     TemplateBox[{
+       RowBox[{"\"Sun 1 Dec 2024\""}], 
+       RowBox[{"DateObject", "[", 
+         RowBox[{
+           RowBox[{"{", 
+             RowBox[{"2024", ",", "12", ",", "1"}], "}"}], ",", "\"Day\""}], 
+         "]"}]},
+      "DateObject",
+      Editable->False]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"windowEnd", "=", 
+     TemplateBox[{
+       RowBox[{"\"Wed 11 Nov 2026\""}], 
+       RowBox[{"DateObject", "[", 
+         RowBox[{
+           RowBox[{"{", 
+             RowBox[{"2026", ",", "11", ",", "11"}], "}"}], ",", "\"Day\""}], 
+         "]"}]},
+      "DateObject",
+      Editable->False]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"candlesticks", "=", 
+     RowBox[{"Select", "[", "\[IndentingNewLine]", "  ", 
+      RowBox[{
+       RowBox[{"loadCandlesticks", "[", 
+        RowBox[{"ticker", ",", "\"\<weekly\>\"", ",", 
+         RowBox[{"\"\<Folder\>\"", "->", "Automatic"}]}], "]"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{
+        RowBox[{"windowStart", "<=", 
+         RowBox[{"#", "[", "\"\<Date\>\"", "]"}], "<=", "windowEnd"}], " ", 
+        "&"}]}], "\[IndentingNewLine]", "]"}]}], ";"}], "\[IndentingNewLine]",
+    "\[IndentingNewLine]", 
+   RowBox[{"(*", " ", 
+    RowBox[{"the", " ", "graph", " ", "of", " ", "the", " ", 
+     RowBox[{"stock", ":", " ", 
+      RowBox[{
+      "segments", " ", "between", " ", "the", " ", "peaks", " ", "and", " ", 
+       "valleys"}]}]}], " ", "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"featureSet", "=", 
+     RowBox[{"buildLevelFeatureSet", "[", "candlesticks", "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"Length", "[", 
+    RowBox[{"featureSet", "[", "\"\<Segments\>\"", "]"}], "]"}]}]}]], "Input",\
+ExpressionUUID->"a77ba9b4-1d57-524b-92b0-7dab4dc3bc65"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "the", " ", "completed", " ", "harmonic", " ", "patterns", " ", "of", " ",
+      "the", " ", "stock"}], ",", " ", 
+    RowBox[{
+    "with", " ", "the", " ", "longest", " ", "edge", " ", "that", " ", 
+     "leaves", " ", "D"}]}], " ", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"completions", "=", 
+     RowBox[{"findHarmonicCompletions", "[", "\[IndentingNewLine]", "  ", 
+      RowBox[{
+      "featureSet", ",", "\[IndentingNewLine]", "  ", "All", ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Tolerance\>\"", "->", "0.05"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Method\>\"", "->", "\"\<PathSearch\>\""}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<RatioScale\>\"", "->", "1"}], ",", "\[IndentingNewLine]", 
+       "  ", 
+       RowBox[{"\"\<RequireChord\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<LongestBy\>\"", "->", "\"\<Span\>\""}]}], 
+      "\[IndentingNewLine]", "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"Dataset", "[", "\[IndentingNewLine]", "  ", 
+    RowBox[{"Map", "[", "\[IndentingNewLine]", "    ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"KeyTake", "[", 
+        RowBox[{"#", ",", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<Pattern\>\"", ",", "\"\<Direction\>\"", 
+           ",", "\"\<Indices\>\"", ",", "\"\<DIndex\>\"", 
+           ",", "\"\<CompletionIndex\>\"", ",", "\"\<LongestEdge\>\"", 
+           ",", "\"\<Candidates\>\"", ",", "\"\<CandidatesWithEdge\>\""}], 
+          "}"}]}], "]"}], " ", "&"}], ",", "\[IndentingNewLine]", "    ", 
+      "completions"}], "\[IndentingNewLine]", "  ", "]"}], 
+    "\[IndentingNewLine]", "]"}]}]}]], "Input",ExpressionUUID->"6af16ebd-da59-\
+ac44-a1e8-e87e77b11b6e"],
+
+Cell["4. The completed patterns of all the downloaded stocks", "Section",ExpressionUUID->"851fad1f-ea09-234b-856b-3f97cbe49fcc"],
+
+Cell[TextData[{
+ Cell[BoxData[Cell["harmonicStatisticsAll",
+   Background->None,ExpressionUUID->"4a562fe1-6f80-2a4c-94b1-ab492a787e3f"]], 
+  "InlineCode",ExpressionUUID->"1ecade47-8ba9-c84f-b455-7fd2737a1963"],
+ " does this for every level (the weekly candlesticks merged in pairs again \
+and again: 1, 2, 4, 8, 16 weeks) of every downloaded ticker, several kernels \
+at a time, and saves one file per ticker in ",
+ Cell[BoxData[Cell["Results/HarmonicStatistics",
+   Background->None,ExpressionUUID->"356470dc-af81-c343-b748-4cd13dc39595"]], 
+  "InlineCode",ExpressionUUID->"37602d07-399e-984c-ae9a-264cded6035f"],
+ " (a run that is stopped goes on where it stopped). About 1.3 seconds per \
+ticker on one kernel. "
+}], "Text",ExpressionUUID->"efee96df-1c4f-7048-8517-5a6a8f58f93e"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"the", " ", 
+     RowBox[{"rows", ":", " ", 
+      RowBox[{
+      "one", " ", "for", " ", "each", " ", "completed", " ", "pattern"}]}]}], 
+    ",", " ", 
+    RowBox[{"with", " ", "the", " ", "length", " ", 
+     RowBox[{"(", 
+      RowBox[{"in", " ", "weeks"}], ")"}], " ", "and", " ", "the", " ", 
+     "height", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "percent", " ", "of", " ", "the", " ", "price", " ", "at", " ", "D"}], 
+      ")"}], " ", "of", " ", "its", " ", "longest", " ", "edge"}]}], " ", 
+   "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"patternRows", "=", 
+     RowBox[{"harmonicStatisticsAll", "[", "\[IndentingNewLine]", "  ", 
+      RowBox[{
+       RowBox[{"\"\<Tickers\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Kernels\>\"", "->", "1"}], ",", "\[IndentingNewLine]", 
+       "  ", 
+       RowBox[{"\"\<CacheFolder\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Period\>\"", "->", "\"\<weekly\>\""}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<StartDate\>\"", "->", 
+        TemplateBox[{
+          RowBox[{"\"Sun 1 Dec 2024\""}], 
+          RowBox[{"DateObject", "[", 
+            RowBox[{
+              RowBox[{"{", 
+                RowBox[{"2024", ",", "12", ",", "1"}], "}"}], ",", 
+              "\"Day\""}], "]"}]},
+         "DateObject",
+         Editable->False]}], ",", "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<EndDate\>\"", "->", 
+        TemplateBox[{
+          RowBox[{"\"Wed 11 Nov 2026\""}], 
+          RowBox[{"DateObject", "[", 
+            RowBox[{
+              RowBox[{"{", 
+                RowBox[{"2026", ",", "11", ",", "11"}], "}"}], ",", 
+              "\"Day\""}], "]"}]},
+         "DateObject",
+         Editable->False]}], ",", "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<WindowSize\>\"", "->", "All"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<MinCandlesticks\>\"", "->", "20"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Levels\>\"", "->", "All"}], ",", "\[IndentingNewLine]", 
+       "  ", 
+       RowBox[{"\"\<Tolerance\>\"", "->", "0.05"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Method\>\"", "->", "\"\<PathSearch\>\""}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<RequireChord\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<LongestBy\>\"", "->", "\"\<Span\>\""}]}], 
+      "\[IndentingNewLine]", "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"Length", "[", "patternRows", "]"}]}]}]], "Input",ExpressionUUID->\
+"4e7510fc-1ec8-2d44-99b9-e20170710d85"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{"the", " ", "summary", " ", "by", " ", "pattern"}], " ", "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"harmonicStatisticsSummary", "[", 
+   RowBox[{"patternRows", ",", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", "\"\<Pattern\>\"", "}"}]}]}], "]"}]}]], "Input",ExpressionUU\
+ID->"21636e8b-65b2-0d46-a0bb-4f23a09555b4"],
+
+Cell["\<\
+5. The baseline: the longest edge at every other peak and valley\
+\>", "Section",ExpressionUUID->"4eee7814-e60c-d040-b570-eeef3c7ca14b"],
+
+Cell["\<\
+A peak or valley counts when a leg arrives and an edge leaves in the opposite \
+direction (the completion rule). Its longest edge is measured like a \
+pattern's. About 0.4 seconds per ticker. \
+\>", "Text",ExpressionUUID->"ae6de2ad-2f93-0d42-8abd-4c6bd440edd6"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "one", " ", "row", " ", "for", " ", "each", " ", "such", " ", "vertex"}], 
+    ",", " ", 
+    RowBox[{
+    "with", " ", "the", " ", "size", " ", "of", " ", "the", " ", "legs", " ", 
+     "that", " ", "arrive", " ", "at", " ", "it"}]}], " ", "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"baselineVertices", "=", 
+     RowBox[{"harmonicBaselineAll", "[", "\[IndentingNewLine]", "  ", 
+      RowBox[{
+       RowBox[{"\"\<Tickers\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Kernels\>\"", "->", "1"}], ",", "\[IndentingNewLine]", 
+       "  ", 
+       RowBox[{"\"\<CacheFolder\>\"", "->", "Automatic"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Period\>\"", "->", "\"\<weekly\>\""}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<StartDate\>\"", "->", 
+        TemplateBox[{
+          RowBox[{"\"Sun 1 Dec 2024\""}], 
+          RowBox[{"DateObject", "[", 
+            RowBox[{
+              RowBox[{"{", 
+                RowBox[{"2024", ",", "12", ",", "1"}], "}"}], ",", 
+              "\"Day\""}], "]"}]},
+         "DateObject",
+         Editable->False]}], ",", "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<EndDate\>\"", "->", 
+        TemplateBox[{
+          RowBox[{"\"Wed 11 Nov 2026\""}], 
+          RowBox[{"DateObject", "[", 
+            RowBox[{
+              RowBox[{"{", 
+                RowBox[{"2026", ",", "11", ",", "11"}], "}"}], ",", 
+              "\"Day\""}], "]"}]},
+         "DateObject",
+         Editable->False]}], ",", "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<WindowSize\>\"", "->", "All"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<MinCandlesticks\>\"", "->", "20"}], ",", 
+       "\[IndentingNewLine]", "  ", 
+       RowBox[{"\"\<Levels\>\"", "->", "All"}]}], "\[IndentingNewLine]", 
+      "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+   RowBox[{"Length", "[", "baselineVertices", "]"}]}]}]], "Input",ExpressionUU\
+ID->"b5543b29-7527-c04f-b39e-cf6875a52fbd"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+    "the", " ", "longest", " ", "edge", " ", "from", " ", "a", " ", "peak", " ",
+      "or", " ", "valley"}], ",", " ", 
+    RowBox[{"by", " ", "level", " ", "and", " ", "direction"}]}], " ", "*)"}],
+   "\[IndentingNewLine]", 
+  RowBox[{"harmonicBaselineSummary", "[", 
+   RowBox[{"baselineVertices", ",", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Level\>\"", ",", "\"\<Direction\>\""}], "}"}]}]}], 
+   "]"}]}]], "Input",ExpressionUUID->"d92bf1b9-ecac-e247-9ca1-30f4f463ae5b"],
+
+Cell["6. Compare the patterns with the baseline", "Section",ExpressionUUID->"f3628e15-803e-cd49-87de-c51ccd62e85d"],
+
+Cell[TextData[{
+ "Each pattern's edge is ranked among the baseline vertices of the same level \
+and direction: a mid-rank percentile, 0.5 meaning no difference, with a 95 % \
+interval from a bootstrap over tickers. ",
+ Cell[BoxData["\"\<Single\>\""], "InlineWL", "Input",
+  ShowAutoStyles->True,
+  ShowSyntaxStyles->True,
+  LanguageCategory->"Input",
+  ShowStringCharacters->True,ExpressionUUID->
+  "5085198e-1ee4-374c-bd3f-2f3a85ce8bb6"],
+ " columns use only the patterns with one candidate D (no selection of the \
+longest edge among several). The four ways of choosing the comparison \
+vertices: "
+}], "CodeText",ExpressionUUID->"94a17b20-e1ee-6c4b-a58e-8c6e71d45631"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"A", ".", " ", "the"}], " ", "vertices", " ", "of", " ", "the", " ",
+     "same", " ", "ticker", " ", "only"}], " ", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"harmonicBaselineCompare", "[", "\[IndentingNewLine]", "  ", 
+   RowBox[{
+   "patternRows", ",", "\[IndentingNewLine]", "  ", "baselineVertices", ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MinBaseline\>\"", "->", "3"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Resamples\>\"", "->", "2000"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Seed\>\"", "->", "1"}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MatchOn\>\"", "->", 
+     RowBox[{"{", "\"\<Ticker\>\"", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBy\>\"", "->", "\"\<Nearest\>\""}], ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBand\>\"", "->", "1.25"}]}], "\[IndentingNewLine]", 
+   "]"}]}]], "Input",ExpressionUUID->"0690d7ec-ce1f-2e46-95d0-3749781e5536"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"B", ".", " ", "all"}], " ", "tickers"}], ",", " ", 
+    RowBox[{
+    "vertices", " ", "whose", " ", "nearest", " ", "arriving", " ", "leg", " ",
+      "is", " ", "within", " ", "a", " ", "factor", " ", "1.25", " ", "of", " ",
+      "the", " ", 
+     RowBox[{"pattern", "'"}], "s", " ", "own", " ", "last", " ", "leg", " ", 
+     "C", " ", "to", " ", "D"}]}], " ", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"harmonicBaselineCompare", "[", "\[IndentingNewLine]", "  ", 
+   RowBox[{
+   "patternRows", ",", "\[IndentingNewLine]", "  ", "baselineVertices", ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MinBaseline\>\"", "->", "20"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Resamples\>\"", "->", "2000"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Seed\>\"", "->", "1"}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MatchOn\>\"", "->", 
+     RowBox[{"{", "\"\<Leg\>\"", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBy\>\"", "->", "\"\<Nearest\>\""}], ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBand\>\"", "->", "1.25"}]}], "\[IndentingNewLine]", 
+   "]"}]}]], "Input",ExpressionUUID->"1a4c2ba5-79dc-664a-9bbc-5440d83df493"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"C", ".", " ", "the"}], " ", "same", " ", "with", " ", "the", " ",
+     "largest", " ", "arriving", " ", "leg", " ", "of", " ", "each", " ", 
+    "vertex"}], " ", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"harmonicBaselineCompare", "[", "\[IndentingNewLine]", "  ", 
+   RowBox[{
+   "patternRows", ",", "\[IndentingNewLine]", "  ", "baselineVertices", ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MinBaseline\>\"", "->", "20"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Resamples\>\"", "->", "2000"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Seed\>\"", "->", "1"}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MatchOn\>\"", "->", 
+     RowBox[{"{", "\"\<Leg\>\"", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBy\>\"", "->", "\"\<Largest\>\""}], ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBand\>\"", "->", "1.25"}]}], "\[IndentingNewLine]", 
+   "]"}]}]], "Input",ExpressionUUID->"680ecb10-d5ba-c146-b5b9-9f9cfa0a36f6"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"D", ".", " ", "the"}], " ", "same", " ", "ticker", " ", "and", " ",
+     "a", " ", "similar", " ", "nearest", " ", "leg", " ", 
+    RowBox[{"(", 
+     RowBox[{"band", " ", "1.5"}], ")"}]}], " ", "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{"harmonicBaselineCompare", "[", "\[IndentingNewLine]", "  ", 
+   RowBox[{
+   "patternRows", ",", "\[IndentingNewLine]", "  ", "baselineVertices", ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<By\>\"", "->", 
+     RowBox[{"{", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MinBaseline\>\"", "->", "3"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Resamples\>\"", "->", "2000"}], ",", "\[IndentingNewLine]", 
+    "  ", 
+    RowBox[{"\"\<Seed\>\"", "->", "1"}], ",", "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<MatchOn\>\"", "->", 
+     RowBox[{"{", 
+      RowBox[{"\"\<Ticker\>\"", ",", "\"\<Leg\>\""}], "}"}]}], ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBy\>\"", "->", "\"\<Nearest\>\""}], ",", 
+    "\[IndentingNewLine]", "  ", 
+    RowBox[{"\"\<LegBand\>\"", "->", "1.5"}]}], "\[IndentingNewLine]", 
+   "]"}]}]], "Input",ExpressionUUID->"45cd7620-1a96-3f4c-a284-648fff04caae"],
+
+Cell["Pattern by pattern, with the largest leg matched: ", "CodeText",ExpressionUUID->"425e0724-b26f-a04f-88f0-44bcc242cfb9"],
+
+Cell[BoxData[
+ RowBox[{"harmonicBaselineCompare", "[", "\[IndentingNewLine]", "  ", 
+  RowBox[{
+  "patternRows", ",", "\[IndentingNewLine]", "  ", "baselineVertices", ",", 
+   "\[IndentingNewLine]", "  ", 
+   RowBox[{"\"\<By\>\"", "->", 
+    RowBox[{"{", "\"\<Pattern\>\"", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+   RowBox[{"\"\<MinBaseline\>\"", "->", "20"}], ",", "\[IndentingNewLine]", 
+   "  ", 
+   RowBox[{"\"\<Resamples\>\"", "->", "2000"}], ",", "\[IndentingNewLine]", 
+   "  ", 
+   RowBox[{"\"\<Seed\>\"", "->", "1"}], ",", "\[IndentingNewLine]", "  ", 
+   RowBox[{"\"\<MatchOn\>\"", "->", 
+    RowBox[{"{", "\"\<Leg\>\"", "}"}]}], ",", "\[IndentingNewLine]", "  ", 
+   RowBox[{"\"\<LegBy\>\"", "->", "\"\<Largest\>\""}], ",", 
+   "\[IndentingNewLine]", "  ", 
+   RowBox[{"\"\<LegBand\>\"", "->", "1.25"}]}], "\[IndentingNewLine]", 
+  "]"}]], "Input",ExpressionUUID->"1c60bfe4-377b-df4f-bdeb-932e7be863e8"],
+
+Cell["7. The figures of the post", "Section",ExpressionUUID->"1e505f92-28ef-b442-a37e-899365282bda"],
+
+Cell[TextData[{
+ Cell[BoxData[Cell["Documentation/MakeFigures.wl",
+   Background->None,ExpressionUUID->"5e3cbefe-f50f-8545-98d1-a3d285eabb11"]], 
+  "InlineCode",ExpressionUUID->"1291a350-adc1-9643-a06e-353a4d74fd35"],
+ " draws the three figures from the saved table of numbers (no data needed). \
+Set ",
+ Cell[BoxData[Cell["recompute = True",
+   Background->None,ExpressionUUID->"2f038c85-5909-a641-978a-c0bea5e783d7"]], 
+  "InlineCode",ExpressionUUID->"524add65-560a-be43-a2f9-d4f628e4fe32"],
+ " there to draw them from your own run instead. "
+}], "Text",ExpressionUUID->"1576fa06-8848-e645-b780-ef5f18ad23d5"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{"draw", " ", "the", " ", "figures", " ", "into", " ", 
+    RowBox[{"Documentation", "/", "Figures"}]}], " ", "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"Get", "[", 
+    RowBox[{"FileNameJoin", "[", 
+     RowBox[{"{", 
+      RowBox[{
+      "packageDirectory", ",", "\"\<Documentation\>\"", 
+       ",", "\"\<MakeFigures.wl\>\""}], "}"}], "]"}], "]"}], ";"}]}]], "Input",\
+ExpressionUUID->"e27fba85-7620-a94d-8bd8-b6bb4ae43a1f"],
+
+Cell["8. Check the graph route (optional)", "Section",ExpressionUUID->"17459a0a-2a4e-c14f-8a62-6e3f8d1b07ec"],
+
+Cell[TextData[{
+ "The patterns are also found as small subgraphs of the graph with ",
+ Cell[BoxData[
+  TemplateBox[{
+   "FindIsomorphicSubgraph", "paclet:ref/FindIsomorphicSubgraph", 
+    "https://reference.wolfram.com/language/ref/FindIsomorphicSubgraph.html"},
+   
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "7f7a8f71-9023-0e40-8e89-0b7c4d17de24"],
+ " (",
+ Cell[BoxData[
+  RowBox[{"\"\<Method\>\"", "->", "\"\<Isomorphism\>\""}]], "InlineWL", 
+  "Input",
+  ShowAutoStyles->True,
+  ShowSyntaxStyles->True,
+  LanguageCategory->"Input",
+  ShowStringCharacters->True,ExpressionUUID->
+  "36dfde12-4248-484d-b9ed-449b18f2567b"],
+ "): the same patterns as the walk, but slower. "
+}], "Text",ExpressionUUID->"0e664de1-0ebc-9047-8479-9791d5573f45"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{"the", " ", "same", " ", "stock", " ", "and", " ", "level"}], ",",
+     " ", 
+    RowBox[{"the", " ", "two", " ", 
+     RowBox[{"methods", ":", " ", 
+      RowBox[{"the", " ", "lists", " ", "of", " ", "the", " ", 
+       RowBox[{"patterns", "'"}], " ", "candlestick", " ", "numbers", " ", 
+       "are", " ", "equal"}]}]}]}], " ", "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"byWalk", "=", 
+     RowBox[{"findHarmonicCompletions", "[", 
+      RowBox[{"featureSet", ",", "All", ",", 
+       RowBox[{"\"\<Tolerance\>\"", "->", "0.05"}], ",", 
+       RowBox[{"\"\<Method\>\"", "->", "\"\<PathSearch\>\""}], ",", 
+       RowBox[{"\"\<RatioScale\>\"", "->", "1"}], ",", 
+       RowBox[{"\"\<RequireChord\>\"", "->", "Automatic"}], ",", 
+       RowBox[{"\"\<LongestBy\>\"", "->", "\"\<Span\>\""}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"byGraph", "=", 
+     RowBox[{"findHarmonicCompletions", "[", 
+      RowBox[{"featureSet", ",", "All", ",", 
+       RowBox[{"\"\<Tolerance\>\"", "->", "0.05"}], ",", 
+       RowBox[{"\"\<Method\>\"", "->", "\"\<Isomorphism\>\""}], ",", 
+       RowBox[{"\"\<RatioScale\>\"", "->", "1"}], ",", 
+       RowBox[{"\"\<RequireChord\>\"", "->", "Automatic"}], ",", 
+       RowBox[{"\"\<LongestBy\>\"", "->", "\"\<Span\>\""}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Sort", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"#", "[", "\"\<Pattern\>\"", "]"}], ",", 
+         RowBox[{"#", "[", "\"\<Indices\>\"", "]"}]}], "}"}], " ", "&"}], " ",
+       "/@", " ", "byWalk"}], "]"}], "===", 
+    RowBox[{"Sort", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"#", "[", "\"\<Pattern\>\"", "]"}], ",", 
+         RowBox[{"#", "[", "\"\<Indices\>\"", "]"}]}], "}"}], " ", "&"}], " ",
+       "/@", " ", "byGraph"}], "]"}]}]}]}]], "Input",ExpressionUUID->\
+"85da7935-6a8e-3c48-82c5-eb01846c591f"]
+},
+FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"5e6881a4-b7b0-3d4d-8a14-5190539bc122"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 187, 3, 70, "Title",ExpressionUUID->"468dd04a-d9bd-f840-a7af-674e478397c1"],
+Cell[741, 25, 1161, 23, 70, "Text",ExpressionUUID->"d440448c-e4f2-4c4b-b961-085dead15968"],
+Cell[1882, 50, 830, 18, 70, "Text",ExpressionUUID->"3bcd7491-2fd3-a244-916f-4ed197957fc3"],
+Cell[2697, 70, 93, 0, 70, "Section",ExpressionUUID->"067c1a2c-8fe9-ac48-8baa-32fcfd1d22fc"],
+Cell[2793, 72, 797, 18, 70, "Text",ExpressionUUID->"7aba73c2-694d-bd45-ab7f-0582285c13b4"],
+Cell[3575, 92, 1106, 28, 70, "Input",ExpressionUUID->"11e2952e-65bf-5c4b-8780-08ef6f34103f"],
+Cell[4656, 122, 102, 0, 70, "Section",ExpressionUUID->"b846dc13-38de-ba43-b66c-73aa0801a1c1"],
+Cell[4761, 124, 1600, 31, 70, "Text",ExpressionUUID->"0cbe0b28-7920-1947-a366-cb267697f021"],
+Cell[6333, 157, 2202, 53, 70, "Input",ExpressionUUID->"c5e0ff4f-5ded-c74d-a3d3-9b74c18e13e8"],
+Cell[8485, 212, 114, 0, 70, "Section",ExpressionUUID->"15406003-8b43-a74d-9989-30b0b8a5c0f4"],
+Cell[8602, 214, 629, 11, 70, "Text",ExpressionUUID->"9aaffdf5-02f8-cf4e-a003-b2771944d79f"],
+Cell[9223, 227, 2502, 64, 70, "Input",ExpressionUUID->"a77ba9b4-1d57-524b-92b0-7dab4dc3bc65"],
+Cell[11664, 293, 1930, 42, 70, "Input",ExpressionUUID->"6af16ebd-da59-ac44-a1e8-e87e77b11b6e"],
+Cell[13555, 337, 128, 0, 70, "Section",ExpressionUUID->"851fad1f-ea09-234b-856b-3f97cbe49fcc"],
+Cell[13686, 339, 794, 12, 70, "Text",ExpressionUUID->"efee96df-1c4f-7048-8517-5a6a8f58f93e"],
+Cell[14471, 353, 2846, 66, 70, "Input",ExpressionUUID->"4e7510fc-1ec8-2d44-99b9-e20170710d85"],
+Cell[17254, 421, 391, 9, 70, "Input",ExpressionUUID->"21636e8b-65b2-0d46-a0bb-4f23a09555b4"],
+Cell[17639, 432, 148, 2, 70, "Section",ExpressionUUID->"4eee7814-e60c-d040-b570-eeef3c7ca14b"],
+Cell[17788, 436, 275, 4, 70, "Text",ExpressionUUID->"ae6de2ad-2f93-0d42-8abd-4c6bd440edd6"],
+Cell[18062, 442, 2171, 51, 70, "Input",ExpressionUUID->"b5543b29-7527-c04f-b39e-cf6875a52fbd"],
+Cell[20185, 495, 591, 14, 70, "Input",ExpressionUUID->"d92bf1b9-ecac-e247-9ca1-30f4f463ae5b"],
+Cell[20765, 511, 115, 0, 70, "Section",ExpressionUUID->"f3628e15-803e-cd49-87de-c51ccd62e85d"],
+Cell[20883, 513, 684, 13, 70, "CodeText",ExpressionUUID->"94a17b20-e1ee-6c4b-a58e-8c6e71d45631"],
+Cell[21557, 528, 1148, 22, 70, "Input",ExpressionUUID->"0690d7ec-ce1f-2e46-95d0-3749781e5536"],
+Cell[22686, 552, 1414, 28, 70, "Input",ExpressionUUID->"1a4c2ba5-79dc-664a-9bbc-5440d83df493"],
+Cell[24075, 582, 1193, 23, 70, "Input",ExpressionUUID->"680ecb10-d5ba-c146-b5b9-9f9cfa0a36f6"],
+Cell[25248, 607, 1276, 27, 70, "Input",ExpressionUUID->"45cd7620-1a96-3f4c-a284-648fff04caae"],
+Cell[26500, 636, 125, 0, 70, "CodeText",ExpressionUUID->"425e0724-b26f-a04f-88f0-44bcc242cfb9"],
+Cell[26628, 638, 936, 17, 70, "Input",ExpressionUUID->"1c60bfe4-377b-df4f-bdeb-932e7be863e8"],
+Cell[27550, 657, 100, 0, 70, "Section",ExpressionUUID->"1e505f92-28ef-b442-a37e-899365282bda"],
+Cell[27653, 659, 621, 10, 70, "Text",ExpressionUUID->"1576fa06-8848-e645-b780-ef5f18ad23d5"],
+Cell[28267, 671, 510, 13, 70, "Input",ExpressionUUID->"e27fba85-7620-a94d-8bd8-b6bb4ae43a1f"],
+Cell[28767, 686, 109, 0, 70, "Section",ExpressionUUID->"17459a0a-2a4e-c14f-8a62-6e3f8d1b07ec"],
+Cell[28879, 688, 1139, 28, 70, "Text",ExpressionUUID->"0e664de1-0ebc-9047-8479-9791d5573f45"],
+Cell[29993, 718, 2098, 49, 70, "Input",ExpressionUUID->"85da7935-6a8e-3c48-82c5-eb01846c591f"]
+}
+]
+*)
+
+(* End of internal cache information *)
