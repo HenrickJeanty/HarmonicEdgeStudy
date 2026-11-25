@@ -1,6 +1,6 @@
 # HarmonicEdgeStudy
 
-Does a completed harmonic pattern (Gartley, Bat, Butterfly, Crab, DeepCrab, Cypher, ABCD, Shark) predict a longer move than any other peak or valley? A study of 5,203 completed patterns in 516 stocks, in the Wolfram Language.
+Does a completed harmonic pattern (Gartley, Bat, Butterfly, Crab, DeepCrab, Cypher, ABCD, Shark) predict a longer move than any other peak or valley? A study of 5,203 completed patterns in 516 of 519 stocks, in the Wolfram Language.
 
 A stock is a directed graph: the vertices are candlesticks, the edges (segments) are the moves between its peaks and valleys. A harmonic pattern is a path of segments with the right leg ratios, and it is **completed** when an edge leaves its last point D in the direction opposite to the leg that arrived. The study measures the longest such edge (its length in candlesticks and its height in percent of the price) and compares it with the longest edge at every other peak and valley of the same level and direction, with and without controlling for the size of the leg that arrives.
 
