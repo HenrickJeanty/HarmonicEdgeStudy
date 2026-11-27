@@ -1,4 +1,4 @@
-# Does a completed harmonic pattern predict a longer move than any other peak or valley? 5,203 patterns in 516 of 519 stocks
+# Do completed harmonic patterns predict a longer move than any other peak or valley? 5,203 patterns, 516 stocks, no robust effect
 
 <!-- DRAFT 2026-11-25. Not posted yet. The repository link below is where the package will be once it is published. -->
 

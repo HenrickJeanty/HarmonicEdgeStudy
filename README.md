@@ -6,7 +6,7 @@ A stock is a directed graph: the vertices are candlesticks, the edges (segments)
 
 **Result in one line:** compared with the other peaks and valleys of the same stock the patterns look slightly better (mean percentile 0.55 for the length and 0.565 for the height, 0.5 being no difference), but most of that is the size of the swing that arrives at D; with a similar arriving leg the patterns are indistinguishable from their neighbours (0.51 and 0.49).
 
-**Discussion:** the study is described, with figures and results, in the Wolfram Community post (link to be added). The text is in [`Documentation/CommunityPost_HarmonicEdgeStudy.md`](Documentation/CommunityPost_HarmonicEdgeStudy.md).
+**Discussion:** the study is described, with figures and results, in the [Wolfram Community post](https://community.wolfram.com/t/do-completed-harmonic-patterns-predict-a-longer-move-than-any-other-peak-or-valley-5-203-patterns-516-stocks-no-robust-effect/28685). The text is in [`Documentation/CommunityPost_HarmonicEdgeStudy.md`](Documentation/CommunityPost_HarmonicEdgeStudy.md).
 
 **The price data are not included.** They come from `FinancialData`, whose terms apply, so the package does not redistribute them. It contains `downloadCandlesticks`, which reads the prices through your own access to `FinancialData` and saves weekly candlesticks in `Data/Candlesticks` (ignored by git). `Tickers.txt` lists the 519 tickers of the study (the constituents of the S&P 500 in November 2026). The folder `Documentation/` holds only aggregated results (`HarmonicBaseline_numbers.wl`: mean percentiles and their intervals).
 
